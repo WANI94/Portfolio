@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showing Users Why a Request Is Stuck | Rahul Wani</title>
+<meta name="description" content="Case study: a clearer request status experience for an enterprise data marketplace.">
+<meta name="theme-color" content="#FBF7F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23191970'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='white'%3Erw%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,56px);box-sizing:border-box}
+.sec{padding-top:88px;padding-bottom:88px}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500;background:#F5FAEE;border:1px solid #C8DFAE;align-self:flex-start}
+.dot{width:10px;height:10px;border-radius:50%;background:#6FA83A;display:inline-block}
+.lab{margin:0;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#4A4F66}
+.h2{margin:0;font-weight:600;font-size:clamp(30px,4vw,46px);line-height:1.1;letter-spacing:-0.03em}
+.panel{border-radius:28px;padding:clamp(24px,3vw,40px);box-sizing:border-box}
+.box{background:#fff;border-radius:20px;padding:24px;box-sizing:border-box}
+.tab{border:1.5px solid;border-radius:999px;padding:10px 20px;min-height:44px;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.tab:hover{border-color:#191970}
+.lnk{background:none;border:none;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:#191970;text-decoration:underline;cursor:pointer;min-height:44px}
+.navlink{text-decoration:none;font-size:15px;font-weight:500}
+.navlink:hover{color:#191970}
+.resume{transition:background .15s,color .15s}
+.resume:hover{background:#191970;color:#fff!important}
+img{max-width:100%}
+.shotwrap{overflow-x:auto;border-radius:16px}
+.shotwrap img{min-width:680px}
+@media (max-width:860px){.sec{padding-top:64px;padding-bottom:64px}}
+@media (max-width:640px){.plane{display:none}.hnav{gap:18px!important}.resume{padding:6px 16px!important}.sec{padding-top:48px;padding-bottom:48px}}
+
+.cta{transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.pair{display:flex;flex-wrap:wrap;gap:12px}
+.cell{flex:1 1 320px;min-width:0;border-radius:16px;padding:18px 22px;font-size:16px}
+:focus-visible{outline:3px solid #191970;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.cta{transition:none}.cta:hover{transform:none}}
+.btt{position:fixed;right:clamp(12px,3vw,32px);bottom:24px;z-index:30;display:flex;align-items:center;gap:8px;padding:12px 18px 12px 14px;border-radius:999px;background:#fff;color:#191970;border:1.5px solid #C9D1F3;font-weight:500;font-size:15px;line-height:1;box-shadow:0 8px 24px rgba(15,19,48,.14);text-decoration:none;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .35s ease,transform .35s ease,background .15s}
+.btt.on{opacity:1;transform:none;pointer-events:auto}
+.btt.on:hover{transform:translateY(-3px);background:#F4F6FD}
+@media (prefers-reduced-motion: reduce){.btt{transition:none}}
+/* motion */
+html{scroll-behavior:smooth}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+header{animation:fadeIn .6s ease both}
+header + section{animation:fadeUp .8s cubic-bezier(.2,.7,.2,1) .1s both}
+.navlink,.resume,.soc,.lnk,.ilink,.rlink{transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease}
+.soc:hover{transform:translateY(-3px)}
+.tab{transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+.tab:hover{transform:translateY(-1px)}
+@supports (animation-timeline:view()){
+section:not(header + section){animation:fadeUp linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}header,header + section,section{animation:none!important}}
+</style>
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<div style="background:#FBF7F1;color:#0F1330;font-family:'Poppins',system-ui,sans-serif;font-size:17px;line-height:1.6;overflow:clip;position:relative">
+
+<header id="top" class="wrap" style="padding-top:32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+<a href="index.html" style="text-decoration:none;font-weight:600;font-size:26px;letter-spacing:-0.03em">rahul wani<span style="color:#191970">.</span></a>
+<nav class="hnav" style="display:flex;align-items:center;gap:32px">
+<a class="navlink" href="index.html" style="color:#0F1330">Home</a>
+<a class="navlink" href="about.html" style="color:#0F1330">About</a>
+<a class="resume" href="assets/Rahul-Wani-Resume.pdf" target="_blank" rel="noopener" style="text-decoration:none;color:#191970;border:1.5px solid #191970;border-radius:999px;padding:8px 22px;font-size:15px;font-weight:500">Resume</a>
+</nav>
+</header>
+
+<section class="wrap" style="padding-top:72px;padding-bottom:72px">
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<span class="chip"><span class="dot"></span>Enterprise Data Marketplace · Case study</span>
+<h1 style="margin:0;font-weight:600;font-size:clamp(40px,5.4vw,68px);line-height:1.04;letter-spacing:-0.04em">Showing Users Why a Request Is <span style="color:#191970">Stuck</span></h1>
+<p style="margin:0;font-size:21px;line-height:1.55;color:#2A2F4D">Users could see a request's status but not why it was stuck. I led the research that moved the problem from "show more statuses" to "show the blocker and the next step".</p>
+</div>
+<div style="flex:1 1 400px;min-width:0">
+<svg viewBox="0 0 520 400" style="width:100%;height:auto;display:block" role="img" aria-label="A request timeline that reaches Failed, with a question mark asking why and a hint of the answer" font-family="Poppins, sans-serif">
+<circle cx="260" cy="205" r="175" fill="#E6F2D8"></circle>
+<circle cx="440" cy="76" r="44" fill="#FBE3CC"></circle>
+<circle cx="78" cy="326" r="26" fill="#E4E8FA"></circle>
+<rect x="70" y="62" width="250" height="276" rx="22" fill="#FFFFFF"></rect>
+<text x="92" y="96" font-size="14" font-weight="600" fill="#0F1330">Access request</text>
+<line x1="106" y1="140" x2="106" y2="276" stroke="#C8DFAE" stroke-width="3"></line>
+<line x1="106" y1="214" x2="106" y2="276" stroke="#F59E0B" stroke-width="3"></line>
+<circle cx="106" cy="140" r="12" fill="#4CAF50"></circle>
+<path d="M100 140l4 4 7-8" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+<text x="130" y="145" font-size="13" fill="#0F1330">Submitted</text>
+<circle cx="106" cy="208" r="12" fill="#FFFFFF" stroke="#191970" stroke-width="5"></circle>
+<text x="130" y="213" font-size="13" fill="#0F1330">Under review</text>
+<circle cx="106" cy="276" r="12" fill="#F59E0B"></circle>
+<text x="106" y="281" font-size="14" font-weight="700" text-anchor="middle" fill="#FFFFFF">!</text>
+<text x="130" y="281" font-size="13" font-weight="600" fill="#0F1330">Needs attention</text>
+<g transform="rotate(8 380 150)"><rect x="318" y="96" width="140" height="110" rx="20" fill="#FFFFFF"></rect><circle cx="388" cy="136" r="22" fill="#191970"></circle><text x="388" y="146" font-size="28" font-weight="600" text-anchor="middle" fill="#FFFFFF">?</text><rect x="342" y="172" width="92" height="9" rx="4.5" fill="#E4E8FA"></rect></g>
+<g><rect x="260" y="296" width="190" height="62" rx="16" fill="#0F1330"></rect><text x="278" y="320" font-size="11" font-weight="600" fill="#F59E0B">WHY</text><text x="278" y="342" font-size="12" fill="#FFFFFF">The blocker, shown first</text></g>
+<path d="M432 36l8-16M452 50l16-8M418 22l-2-12" stroke="#191970" stroke-width="3" stroke-linecap="round" fill="none"></path>
+</svg>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px 56px;margin-top:56px;padding-top:28px;border-top:1.5px solid #E8E1D6">
+<div style="flex:1 1 220px;min-width:0"><p class="lab" style="margin-bottom:6px">Role</p><p style="margin:0;font-weight:500;font-size:16px">Senior UX Researcher &amp; Designer</p></div>
+<div style="flex:1 1 220px;min-width:0"><p class="lab" style="margin-bottom:6px">Team</p><p style="margin:0;font-weight:500;font-size:16px">Co-ran research with the stakeholder's lead designer. A UX consultant advised.</p></div>
+<div style="flex:1 1 220px;min-width:0"><p class="lab" style="margin-bottom:6px">Research day</p><p style="margin:0;font-weight:500;font-size:16px">30 April 2026</p></div>
+</div>
+</section>
+
+<section class="sec" style="background:#E6F2D8">
+<div class="wrap">
+<p class="lab" style="margin-bottom:16px">The problem</p>
+<h2 class="h2" style="max-width:860px">My Requests said where a request ended up. Not why, or what to do.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:40px;margin-top:48px;align-items:center">
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div class="box" style="display:flex;flex-direction:column;gap:12px">
+<p class="lab">What users saw</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><span style="background:#F1F3FB;border-radius:999px;padding:6px 16px;font-weight:500;font-size:15px">Approval pending</span><span style="background:#FDECEC;color:#D6336C;border-radius:999px;padding:6px 16px;font-weight:600;font-size:15px">Rejected</span></div>
+<p style="margin:0;font-size:17px">No stage, no reason, no next step behind either one.</p>
+</div>
+<div class="box" style="display:flex;flex-direction:column;gap:12px">
+<p class="lab">The ask and the limit</p>
+<p style="margin:0;font-size:17px">A stakeholder asked for sub-statuses. The team had to choose between two competing patterns quickly, with no room for a full study.</p>
+</div>
+</div>
+<div style="flex:1 1 360px;min-width:0">
+<svg viewBox="0 0 420 300" style="width:100%;height:auto;display:block" role="img" aria-label="Two status labels, Approval pending and Rejected, each followed by an empty dashed box and a question mark where the reason and next step should be" font-family="Poppins, sans-serif">
+<rect x="20" y="20" width="380" height="260" rx="24" fill="#FFFFFF"></rect>
+<rect x="44" y="46" width="150" height="34" rx="17" fill="#F1F3FB"></rect><text x="119" y="68" font-size="13" font-weight="500" text-anchor="middle" fill="#0F1330">Approval pending</text>
+<rect x="212" y="46" width="52" height="34" rx="17" fill="#191970"></rect><text x="238" y="69" font-size="20" font-weight="600" text-anchor="middle" fill="#FFFFFF">?</text>
+<rect x="44" y="104" width="332" height="44" rx="14" fill="none" stroke="#C9D1F3" stroke-width="2" stroke-dasharray="6 6"></rect>
+<text x="210" y="131" font-size="12" text-anchor="middle" fill="#8A8EA3">Which stage? Who is it waiting on?</text>
+<rect x="44" y="176" width="110" height="34" rx="17" fill="#FDECEC"></rect><text x="99" y="198" font-size="13" font-weight="600" text-anchor="middle" fill="#D6336C">Rejected</text>
+<rect x="172" y="176" width="52" height="34" rx="17" fill="#D6336C"></rect><text x="198" y="199" font-size="20" font-weight="600" text-anchor="middle" fill="#FFFFFF">?</text>
+<rect x="44" y="228" width="332" height="36" rx="12" fill="none" stroke="#F0B6C6" stroke-width="2" stroke-dasharray="6 6"></rect>
+<text x="210" y="251" font-size="12" text-anchor="middle" fill="#C98095">Why? What can I do about it?</text>
+</svg>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec wrap">
+<p class="lab" style="margin-bottom:16px">Approach</p>
+<h2 class="h2" style="max-width:860px">A decision-grade test in one day.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:48px">
+<div class="box" style="flex:1 1 220px;min-width:0;background:#E4E8FA"><p style="margin:0;font-weight:600;font-size:72px;line-height:1;letter-spacing:-0.05em;color:#191970">6</p><p style="margin:8px 0 0;font-size:16px">volunteers from two internal teams</p></div>
+<div class="box" style="flex:1 1 220px;min-width:0;background:#E6F2D8"><p style="margin:0;font-weight:600;font-size:72px;line-height:1;letter-spacing:-0.05em;color:#3E6B1A">10</p><p style="margin:8px 0 0;font-size:16px">minute corridor tests</p></div>
+<div class="box" style="flex:1 1 220px;min-width:0;background:#FBE3CC"><p style="margin:0;font-weight:600;font-size:72px;line-height:1;letter-spacing:-0.05em;color:#B45309">1</p><p style="margin:8px 0 0;font-size:16px">day, order counterbalanced to avoid first-impression bias</p></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;margin-top:24px;align-items:stretch">
+<div class="panel" style="flex:1.2 1 400px;min-width:0;background:#0F1330;color:#F4F6FD;display:flex;flex-wrap:wrap;gap:24px;align-items:center">
+<div style="flex:1 1 220px;min-width:0"><p class="lab" style="margin-bottom:12px;color:#AEB7E8">The scenario</p>
+<p style="margin:0;font-size:20px;line-height:1.5">You submitted an access request for an Alzheimer's-related asset. It seems stuck. You want to know why.</p></div>
+<svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="A person puzzling over a request" style="flex:none" font-family="Poppins, sans-serif"><circle cx="60" cy="60" r="56" fill="#1D2250"></circle><circle cx="60" cy="46" r="18" fill="#FBE3CC"></circle><path d="M26 104c2-22 16-32 34-32s32 10 34 32z" fill="#191970"></path><circle cx="96" cy="26" r="16" fill="#F59E0B"></circle><text x="96" y="33" font-size="20" font-weight="700" text-anchor="middle" fill="#FFFFFF">?</text></svg>
+</div>
+<div class="box" style="flex:1 1 360px;min-width:0">
+<p class="lab" style="margin-bottom:12px">Four open questions</p>
+<p style="margin:0;font-size:17px">What's happening? What would you do next? What caught your attention? Which option do you prefer, and why?</p>
+</div>
+</div>
+</section>
+
+<section class="sec" style="background:#fff">
+<div class="wrap">
+<p class="lab" style="margin-bottom:16px">Rapid test activity · the evidence</p>
+<h2 class="h2" style="max-width:860px">Ten-minute sessions, written up the same day.</h2>
+<p style="margin:16px 0 0;max-width:720px;font-size:18px;color:#2A2F4D">The script, the task, what each participant said and how long they took to find the details, and the insights that came out of it. Participant names are replaced with P1 to P6.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:32px" role="group" aria-label="Rapid test material">
+<button class="tab" type="button" data-grp="r" data-v="1" aria-pressed="false">Script and task</button>
+<button class="tab" type="button" data-grp="r" data-v="2" aria-pressed="false">Session notes</button>
+<button class="tab" type="button" data-grp="r" data-v="3" aria-pressed="false">Key insights</button>
+</div>
+<div data-grp="r" data-show="1" style="display:contents">
+<div style="display:flex;flex-direction:column;gap:20px;margin-top:28px"><div class="shotwrap"><img src="assets/img-0f08e194.png" alt="Research script for the corridor tests on the My Requests tab" style="display:block;width:100%;height:auto;border-radius:16px;border:1px solid #DCE0F2;background:#fff"></div><div class="shotwrap"><img src="assets/img-190941ba.png" alt="The task and four questions asked in each session, with the goal and hypothesis" style="display:block;width:100%;height:auto;border-radius:16px;border:1px solid #DCE0F2;background:#fff"></div></div>
+</div>
+<div data-grp="r" data-show="2" style="display:contents" hidden>
+<div style="display:flex;flex-direction:column;gap:20px;margin-top:28px"><div class="shotwrap"><img src="assets/img-af95e604.png" alt="Session notes for P1 and P2: time to find details for each option and their feedback" style="display:block;width:100%;height:auto;border-radius:16px;border:1px solid #DCE0F2;background:#fff"></div><div class="shotwrap"><img src="assets/img-4a614b90.png" alt="Session notes continued for P3 and P4" style="display:block;width:100%;height:auto;border-radius:16px;border:1px solid #DCE0F2;background:#fff"></div><div class="shotwrap"><img src="assets/img-a672fcb0.png" alt="Session notes for P4, P5 and P6" style="display:block;width:100%;height:auto;border-radius:16px;border:1px solid #DCE0F2;background:#fff"></div><div class="shotwrap"><img src="assets/img-acc42780.png" alt="Closing notes for P6" style="display:block;width:100%;height:auto;border-radius:16px;border:1px solid #DCE0F2;background:#fff"></div></div>
+</div>
+<div data-grp="r" data-show="3" style="display:contents" hidden>
+<div style="display:flex;flex-direction:column;gap:20px;margin-top:28px"><div class="shotwrap"><img src="assets/img-e7198c9a.png" alt="Key insights and recommendations from the rapid tests" style="display:block;width:100%;height:auto;border-radius:16px;border:1px solid #DCE0F2;background:#fff"></div></div>
+</div>
+</div>
+</section>
+
+<section class="sec" style="background:#E4E8FA">
+<div class="wrap">
+<p class="lab" style="margin-bottom:16px">Two options and the result · try them</p>
+<h2 class="h2" style="max-width:860px">Both keep the main timeline and add sub-statuses beneath it.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:40px;margin-top:48px;align-items:flex-start">
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<button class="tab" type="button" data-grp="o" data-v="1" aria-pressed="false">Option 1</button>
+<button class="tab" type="button" data-grp="o" data-v="2" aria-pressed="false">Option 2</button>
+</div>
+<div class="box">
+<div data-grp="o" data-show="1" style="display:contents" hidden>
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font-weight:600;font-size:19px">A horizontal timeline. "More details" opens a modal.</p>
+<p style="margin:0;font-size:16px"><span class="lab" style="color:#191970">Worked</span><br>The "More details" label was more discoverable.</p>
+<p style="margin:0;font-size:16px"><span class="lab" style="color:#D6336C">Didn't</span><br>One participant called the modal a "scroll within a scroll" that hid the rest of the page.</p>
+</div>
+</div>
+<div data-grp="o" data-show="2" style="display:contents">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font-weight:600;font-size:19px">A vertical timeline with chevrons. Sub-statuses open inline in a side panel.</p>
+<p style="margin:0;font-size:16px"><span class="lab" style="color:#191970">Worked</span><br>Five of six preferred it. The nesting showed how sub-statuses relate to the main status.</p>
+<p style="margin:0;font-size:16px"><span class="lab" style="color:#D6336C">Didn't</span><br>A downward arrow implied downward expansion, but the panel opened to the right. The panel had no title.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div style="flex:1.7 1 500px;min-width:0">
+<div style="background:#fff;border-radius:24px;padding:16px;box-sizing:border-box;box-shadow:0 16px 40px rgba(25,25,112,.12)">
+<div data-grp="o" data-show="1" style="display:contents" hidden>
+<div class="shotwrap"><img src="assets/img-c9012e7a.png" alt="Option 1: horizontal timeline with a More details modal listing the sub-statuses" style="display:block;width:100%;height:auto;border-radius:12px"></div>
+</div>
+<div data-grp="o" data-show="2" style="display:contents">
+<div class="shotwrap"><img src="assets/img-3ad5ce87.png" alt="Option 2: vertical timeline with sub-statuses opening in an inline side panel" style="display:block;width:100%;height:auto;border-radius:12px"></div>
+</div>
+</div>
+<p style="margin:14px 0 0;font-size:13px;color:#4A4F66">Screens from the tested prototypes, with client details blurred.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec wrap">
+<p class="lab" style="margin-bottom:16px">What the tests revealed</p>
+<h2 class="h2" style="max-width:860px">The sharpest finding changed the question.</h2>
+<div style="display:flex;flex-wrap:wrap;gap:24px;margin-top:48px;align-items:stretch">
+<div class="panel" style="flex:1.4 1 400px;min-width:0;background:#0F1330;color:#F4F6FD;display:flex;flex-direction:column;gap:16px">
+<p class="lab" style="color:#AEB7E8">Finding 1</p>
+<p style="margin:0;font-weight:600;font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-0.02em">Users didn't linger on the timeline. They wanted to know why the request failed and how to fix it.</p>
+<p style="margin:0;color:#AEB7E8;font-size:16px">Few cared about details for completed steps like In progress. Several looked for the reason directly under Failed first.</p>
+<svg viewBox="0 0 360 120" style="width:100%;max-width:420px;height:auto;display:block;margin-top:8px" role="img" aria-label="A Failed state followed by the reason and a how to fix step" font-family="Poppins, sans-serif">
+<rect x="0" y="8" width="96" height="34" rx="17" fill="#D6336C"></rect><text x="48" y="30" font-size="13" font-weight="600" text-anchor="middle" fill="#FFFFFF">Failed</text>
+<path d="M104 25h28M126 19l8 6-8 6" stroke="#AEB7E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+<rect x="144" y="0" width="216" height="52" rx="14" fill="#2A1D3B"></rect><rect x="144" y="0" width="5" height="52" rx="2.5" fill="#D6336C"></rect><text x="162" y="22" font-size="10" font-weight="600" fill="#F59FB6">WHY</text><text x="162" y="40" font-size="12" fill="#FFFFFF">The reason, shown first</text>
+<rect x="144" y="64" width="216" height="52" rx="14" fill="#1D2A5C"></rect><rect x="144" y="64" width="5" height="52" rx="2.5" fill="#191970"></rect><text x="162" y="86" font-size="10" font-weight="600" fill="#8FA8FF">HOW TO FIX</text><text x="162" y="104" font-size="12" fill="#FFFFFF">What to do next</text>
+</svg>
+</div>
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<div class="box" style="background:#E4E8FA;display:flex;flex-direction:column;gap:12px">
+<p class="lab">Preferred Option 2</p>
+<svg viewBox="0 0 300 64" style="width:100%;max-width:320px;height:auto;display:block" role="img" aria-label="Five of six participants preferred Option 2">
+<g fill="#191970"><circle cx="24" cy="20" r="11"></circle><path d="M6 56c1-14 9-20 18-20s17 6 18 20z"></path><circle cx="74" cy="20" r="11"></circle><path d="M56 56c1-14 9-20 18-20s17 6 18 20z"></path><circle cx="124" cy="20" r="11"></circle><path d="M106 56c1-14 9-20 18-20s17 6 18 20z"></path><circle cx="174" cy="20" r="11"></circle><path d="M156 56c1-14 9-20 18-20s17 6 18 20z"></path><circle cx="224" cy="20" r="11"></circle><path d="M206 56c1-14 9-20 18-20s17 6 18 20z"></path></g>
+<g fill="none" stroke="#AEB7E8" stroke-width="2.5" stroke-dasharray="4 4"><circle cx="274" cy="20" r="10"></circle><path d="M257 55c1-13 8-18 17-18s16 5 17 18"></path></g>
+</svg>
+<p style="margin:0;font-size:15px;color:#2A2F4D">Five of six.</p>
+</div>
+<div class="box" style="display:flex;flex-direction:column;gap:12px">
+<p class="lab">Speed didn't separate them</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:15px;font-weight:500"><span>3 faster</span><span>2 slower</span><span>1 tied</span></div>
+<p style="margin:0;font-size:15px;color:#4A4F66">Largest gap: 38s down to 16s. Everyone found the details, so I weighted the qualitative feedback.</p>
+</div>
+</div>
+</div>
+<div class="box" style="margin-top:24px;background:#FDECEC">
+<p class="lab" style="margin-bottom:10px;color:#D6336C">Two defects we hadn't set out to test</p>
+<p style="margin:0;font-size:17px">"Rejected" and "Failed" appeared for similar situations, and users asked whether one meant a human decision and the other a system error. The downward arrow implied downward expansion, but the panel opened right.</p>
+</div>
+</section>
+
+<section class="sec" style="background:#fff">
+<div class="wrap">
+<p class="lab" style="margin-bottom:16px">From findings to design decisions</p>
+<h2 class="h2" style="max-width:860px">Every refinement traces back to something users said or did.</h2>
+<div style="display:flex;flex-direction:column;gap:14px;margin-top:48px">
+<div class="pair"><div class="cell" style="background:#FDECEC">Users wanted the failure reason, not the timeline</div><div class="cell" style="background:#E4E8FA;font-weight:600">Move the rejection justification to the top of the failed state, with contrast</div></div>
+<div class="pair"><div class="cell" style="background:#FDECEC">Users needed to know what to do after a failure</div><div class="cell" style="background:#E4E8FA;font-weight:600">Add a "how to fix" next step under Failed</div></div>
+<div class="pair"><div class="cell" style="background:#FDECEC">"Rejected" and "Failed" read as the same situation</div><div class="cell" style="background:#E4E8FA;font-weight:600">Define the difference, so each status means one thing</div></div>
+<div class="pair"><div class="cell" style="background:#FDECEC">The modal felt like a "scroll within a scroll" and hid context</div><div class="cell" style="background:#E4E8FA;font-weight:600">Use Option 2's inline vertical panel, which keeps the page in view</div></div>
+<div class="pair"><div class="cell" style="background:#FDECEC">The downward arrow implied the wrong direction</div><div class="cell" style="background:#E4E8FA;font-weight:600">Replace it with a right-pointing chevron</div></div>
+<div class="pair"><div class="cell" style="background:#FDECEC">The right panel had no title, unlike the left</div><div class="cell" style="background:#E4E8FA;font-weight:600">Add a title for consistency</div></div>
+</div>
+</div>
+</section>
+
+<section class="sec wrap">
+<div style="display:flex;flex-wrap:wrap;gap:40px 64px;align-items:flex-start">
+<div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<p class="lab">Outcome and reflections</p>
+<h2 class="h2">One test day, one evidence-backed direction.</h2>
+<p style="margin:0;font-size:18px">Option 2 with six targeted refinements, and a shift from "show more statuses" to "show the blocker and the remedy".</p>
+<p style="margin:0;font-size:18px">Six internal participants are a directional signal, not proof. Colleagues know the domain better than typical users.</p>
+</div>
+<div class="panel" style="flex:1 1 400px;min-width:0;background:#0F1330;color:#F4F6FD;display:flex;flex-direction:column;gap:20px">
+<p class="lab" style="color:#AEB7E8">What I'd do next</p>
+<div><p style="margin:0;font-weight:600;font-size:19px">Measure task success and next-step accuracy.</p><p style="margin:4px 0 0;color:#AEB7E8;font-size:15px">Time-to-find was too noisy to decide anything.</p></div>
+<div><p style="margin:0;font-weight:600;font-size:19px">Test an explicit label on the chevrons.</p><p style="margin:4px 0 0;color:#AEB7E8;font-size:15px">Option 1's "More details" was more discoverable.</p></div>
+<div><p style="margin:0;font-weight:600;font-size:19px">Validate with external users, then track.</p><p style="margin:4px 0 0;color:#AEB7E8;font-size:15px">Satisfaction ratings, support tickets about status, how often users reach failure details.</p></div>
+</div>
+</div>
+<p style="margin:80px 0 0;max-width:900px;font-weight:600;font-size:clamp(28px,4vw,46px);line-height:1.12;letter-spacing:-0.03em;color:#191970">Users don't want a richer timeline. They want to know what's blocking them and what to do about it.</p>
+</section>
+
+<section class="wrap" style="padding-top:96px;padding-bottom:112px">
+<a class="cta" href="case-feedback.html" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;text-decoration:none;color:inherit;background:#E4E8FA;border-radius:28px;padding:clamp(28px,4vw,48px);position:relative;overflow:hidden">
+<div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;max-width:640px">
+<p class="lab" style="color:#191970">Next case study</p>
+<p style="margin:0;font-weight:600;font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacing:-0.03em">Making Feedback Impossible to Miss</p>
+<span style="font-weight:500;display:inline-flex;gap:8px;align-items:center">Read it<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+</div>
+<div style="position:absolute;right:-60px;bottom:-80px;width:240px;height:240px;border-radius:50%;background:#D6DCF7" aria-hidden="true"></div>
+<div style="position:relative;z-index:1;flex:0 1 280px;width:100%;max-width:280px;padding:8px;box-sizing:border-box">
+<div style="background:#fff;border-radius:20px;padding:22px 24px;width:100%;box-sizing:border-box;transform:rotate(-6deg);box-shadow:0 16px 36px rgba(25,25,112,.16);display:flex;flex-direction:column;gap:16px">
+<p style="margin:0;font-weight:600;font-size:17px;line-height:1.2">Is this data useful?</p>
+<div style="display:flex;gap:12px">
+<span style="flex:1;background:#E4E8FA;border-radius:12px;height:54px;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="#191970" aria-hidden="true"><path d="M2 21h4V9H2v12zm20-11a2 2 0 0 0-2-2h-6.3l1-4.6v-.3a1.5 1.5 0 0 0-.4-1L13.2 1 7.6 6.6A2 2 0 0 0 7 8v11a2 2 0 0 0 2 2h9a2 2 0 0 0 1.8-1.2l3-7c.1-.3.2-.5.2-.8v-2z"></path></svg></span>
+<span style="flex:1;background:#EDEDF0;border-radius:12px;height:54px;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="#8A8EA3" aria-hidden="true" style="transform:rotate(180deg)"><path d="M2 21h4V9H2v12zm20-11a2 2 0 0 0-2-2h-6.3l1-4.6v-.3a1.5 1.5 0 0 0-.4-1L13.2 1 7.6 6.6A2 2 0 0 0 7 8v11a2 2 0 0 0 2 2h9a2 2 0 0 0 1.8-1.2l3-7c.1-.3.2-.5.2-.8v-2z"></path></svg></span>
+</div>
+<p style="margin:0;font-size:13px;color:#4A4F66;text-align:center">+ Report an issue</p>
+</div>
+</div>
+</a>
+</section>
+
+<section id="contact" style="position:relative;padding:72px clamp(20px,4vw,56px) 128px;box-sizing:border-box;border-top:1.5px solid #E8E1D6">
+<div style="position:absolute;left:-120px;bottom:-60px;width:360px;height:360px;border-radius:50%;background:#E4E8FA" aria-hidden="true"></div>
+<svg class="plane" style="position:absolute;right:48px;top:24px;width:260px;height:180px" viewBox="0 0 260 180" fill="none" stroke="#191970" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M190 12L252 28 214 62 196 46 178 62 180 40z"></path><path d="M196 46L252 28"></path><path d="M206 78C170 110 130 90 100 124 80 146 40 150 8 172" stroke-dasharray="4 6"></path><circle cx="96" cy="116" r="16" stroke-dasharray="4 5"></circle></svg>
+<div style="position:relative;max-width:760px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center">
+<h2 style="margin:0;font-weight:600;font-size:clamp(36px,4.5vw,52px);line-height:1.05;letter-spacing:-0.03em">Let's Connect</h2>
+<p style="margin:0;font-size:18px;color:#2A2F4D">Feel free to reach out for collaborations or just a friendly hello.</p>
+<span style="display:inline-flex;align-items:center;gap:12px;color:#191970;font-weight:500;font-size:20px;user-select:all"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>raahulwaani@gmail.com</span>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px">
+<a class="soc" href="https://www.linkedin.com/in/rahul-wani" aria-label="LinkedIn"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 2H3.6A1.6 1.6 0 0 0 2 3.6v16.8A1.6 1.6 0 0 0 3.6 22h16.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 20.4 2zM8 19H5V9.5h3V19zM6.5 8.2a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5zM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4V19h-3V9.5h2.9v1.3a3.2 3.2 0 0 1 2.9-1.6c3 0 3.5 2 3.5 4.5V19z"></path></svg></a>
+</div>
+</div>
+</section>
+<a class="btt" id="btt" href="#top" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>Back to top</a>
+</div>
+<script>
+(function(){function u(){var b=document.getElementById('btt');if(!b)return;var d=document.documentElement,y=window.pageYOffset||d.scrollTop||0;b.classList.toggle('on',y>400||d.scrollHeight-window.innerHeight<80)}
+window.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);window.addEventListener('load',u);u();setTimeout(u,400);setTimeout(u,1500)})();
+(function(){
+var on='background:#191970;color:#ffffff;border-color:#191970;',off='background:#ffffff;color:#0F1330;border-color:#C9D1F3;';
+var st={o:2,r:1};
+function apply(){
+document.querySelectorAll('[data-grp][data-v]').forEach(function(b){var a=String(st[b.dataset.grp])===b.dataset.v;b.style.cssText=a?on:off;b.setAttribute('aria-pressed',a)});
+document.querySelectorAll('[data-grp][data-show]').forEach(function(p){p.hidden=String(st[p.dataset.grp])!==p.dataset.show});
+}
+document.querySelectorAll('[data-grp][data-v]').forEach(function(b){b.addEventListener('click',function(){st[b.dataset.grp]=+b.dataset.v;apply()})});
+apply();
+})();
+</script>
+</body>
+</html>
